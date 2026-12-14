@@ -1,0 +1,62 @@
+schema_version: 1
+
+context:
+  version: "4.8.1"
+
+package:
+  name: cutlass
+  version: ${{ version }}
+
+source:
+  url: https://github.com/NVIDIA/cutlass/archive/refs/tags/v${{ version }}.tar.gz
+  sha256: 71fc2892e8bcd929398b5aa72e3393af1bad0cae9814cd75661ca88e688c2159
+
+build:
+  number: 0
+  skip:
+    - osx
+    - cuda_compiler_version == "None"
+
+requirements:
+  build:
+    - ${{ stdlib('c') }}
+    - ${{ compiler('c') }}
+    - ${{ compiler('cxx') }}
+    - ${{ compiler('cuda') }}
+    - cmake
+    - ninja
+  ignore_run_exports:
+    from_package:
+      - ${{ compiler('c') }}
+      - ${{ compiler('cxx') }}
+      - ${{ compiler('cuda') }}
+
+tests:
+  - requirements:
+      run:
+        - if: linux
+          then: tree
+    script:
+      # headers:
+      - if: linux
+        then:
+          - tree $CONDA_PREFIX/include/cutlass
+          - tree $CONDA_PREFIX/include/cute
+      - if: win
+        then:
+          - tree %CONDA_PREFIX%\Library\include\cutlass
+          - tree %CONDA_PREFIX%\Library\include\cute
+
+about:
+  homepage: https://github.com/NVIDIA/cutlass
+  license: BSD-3-Clause
+  license_file: LICENSE.txt
+  summary: CUDA Templates for Linear Algebra Subroutines
+  repository: https://github.com/NVIDIA/cutlass
+
+extra:
+  recipe-maintainers:
+    - conda-forge/cuda
+    - h-vetinari
+    - RaulPPelaez
+    - leofang
